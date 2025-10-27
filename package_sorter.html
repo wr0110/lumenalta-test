@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Package Sorter - Robotic Automation Factory</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 700px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+        
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 0.95em;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+        
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .sort-btn {
+            background: #667eea;
+            color: white;
+        }
+        
+        .sort-btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .test-btn {
+            background: #f0f0f0;
+            color: #333;
+        }
+        
+        .test-btn:hover {
+            background: #e0e0e0;
+        }
+        
+        .result {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 1.3em;
+            font-weight: bold;
+            display: none;
+        }
+        
+        .result.standard {
+            background: #e8f5e9;
+            color: #2e7d32;
+            display: block;
+        }
+        
+        .result.special {
+            background: #fff3e0;
+            color: #e65100;
+            display: block;
+        }
+        
+        .result.rejected {
+            background: #ffebee;
+            color: #c62828;
+            display: block;
+        }
+        
+        .result p {
+            margin: 10px 0;
+        }
+        
+        .test-results {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            display: none;
+        }
+        
+        .test-results h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        .test-item {
+            padding: 8px;
+            margin: 5px 0;
+            border-radius: 5px;
+            font-size: 0.9em;
+        }
+        
+        .test-pass {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+        
+        .test-fail {
+            background: #ffebee;
+            color: #c62828;
+        }
+        
+        .rules {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        
+        .rules h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        .rules ul {
+            list-style-position: inside;
+            color: #555;
+            line-height: 1.8;
+        }
+        
+        .rules li {
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📦 Package Sorter</h1>
+        <p class="subtitle">Robotic Automation Factory - Package Classification System</p>
+        
+        <div class="rules">
+            <h3>Classification Rules</h3>
+            <ul>
+                <li><strong>Bulky:</strong> Volume ≥ 1,000,000 cm³ OR any dimension ≥ 150 cm</li>
+                <li><strong>Heavy:</strong> Mass ≥ 20 kg</li>
+                <li><strong>STANDARD:</strong> Neither bulky nor heavy</li>
+                <li><strong>SPECIAL:</strong> Bulky OR heavy (but not both)</li>
+                <li><strong>REJECTED:</strong> Both bulky AND heavy</li>
+            </ul>
+        </div>
+        
+        <div class="input-group">
+            <label>Width (cm)</label>
+            <input type="number" id="width" value="100" step="0.1">
+        </div>
+        
+        <div class="input-group">
+            <label>Height (cm)</label>
+            <input type="number" id="height" value="100" step="0.1">
+        </div>
+        
+        <div class="input-group">
+            <label>Length (cm)</label>
+            <input type="number" id="length" value="100" step="0.1">
+        </div>
+        
+        <div class="input-group">
+            <label>Mass (kg)</label>
+            <input type="number" id="mass" value="10" step="0.1">
+        </div>
+        
+        <div class="button-group">
+            <button class="sort-btn" onclick="sortPackage()">Sort Package</button>
+            <button class="test-btn" onclick="runTests()">Run Tests</button>
+        </div>
+        
+        <div id="result" class="result"></div>
+        <div id="test-results" class="test-results"></div>
+    </div>
+    
+    <script>
+        function sort(width, height, length, mass) {
+            // Calculate volume
+            const volume = width * height * length;
+            
+            // Check if package is bulky
+            const isBulky = volume >= 1000000 || width >= 150 || height >= 150 || length >= 150;
+            
+            // Check if package is heavy
+            const isHeavy = mass >= 20;
+            
+            // Determine stack based on conditions
+            if (isBulky && isHeavy) {
+                return "REJECTED";
+            } else if (isBulky || isHeavy) {
+                return "SPECIAL";
+            } else {
+                return "STANDARD";
+            }
+        }
+        
+        function sortPackage() {
+            const width = parseFloat(document.getElementById('width').value);
+            const height = parseFloat(document.getElementById('height').value);
+            const length = parseFloat(document.getElementById('length').value);
+            const mass = parseFloat(document.getElementById('mass').value);
+            
+            const volume = width * height * length;
+            const result = sort(width, height, length, mass);
+            
+            const resultDiv = document.getElementById('result');
+            resultDiv.className = 'result ' + result.toLowerCase();
+            resultDiv.innerHTML = `
+                <p>Package Classification: ${result}</p>
+                <p style="font-size: 0.7em; color: #666; margin-top: 10px;">
+                    Volume: ${volume.toLocaleString()} cm³ | 
+                    Dimensions: ${width} × ${height} × ${length} cm | 
+                    Mass: ${mass} kg
+                </p>
+            `;
+            
+            // Hide test results
+            document.getElementById('test-results').style.display = 'none';
+        }
+        
+        function runTests() {
+            const tests = [
+                { input: [50, 30, 20, 10], expected: "STANDARD", desc: "Standard package" },
+                { input: [100, 100, 100, 10], expected: "SPECIAL", desc: "Bulky (large volume)" },
+                { input: [150, 50, 50, 10], expected: "SPECIAL", desc: "Bulky (dimension >= 150)" },
+                { input: [50, 50, 50, 20], expected: "SPECIAL", desc: "Heavy (mass >= 20)" },
+                { input: [150, 150, 100, 25], expected: "REJECTED", desc: "Rejected (bulky and heavy)" },
+                { input: [100, 100, 100, 10], expected: "SPECIAL", desc: "Exactly 1,000,000 cm³" },
+                { input: [150, 50, 50, 10], expected: "SPECIAL", desc: "Dimension exactly 150 cm" },
+                { input: [50, 50, 50, 20], expected: "SPECIAL", desc: "Mass exactly 20 kg" },
+                { input: [99, 99, 99, 19], expected: "STANDARD", desc: "Just under thresholds" },
+                { input: [149, 50, 50, 19], expected: "STANDARD", desc: "Dimension just under 150" },
+                { input: [150, 150, 150, 19], expected: "SPECIAL", desc: "Bulky but not heavy" },
+                { input: [200, 200, 200, 30], expected: "REJECTED", desc: "Large and heavy" },
+                { input: [1, 1, 1, 0.1], expected: "STANDARD", desc: "Very small package" },
+                { input: [100, 50, 50, 25], expected: "SPECIAL", desc: "Heavy but not bulky" }
+            ];
+            
+            let passed = 0;
+            let failed = 0;
+            let html = '<h3>Test Results</h3>';
+            
+            tests.forEach((test, index) => {
+                const result = sort(...test.input);
+                const success = result === test.expected;
+                
+                if (success) {
+                    passed++;
+                    html += `<div class="test-item test-pass">✓ Test ${index + 1}: ${test.desc}</div>`;
+                } else {
+                    failed++;
+                    html += `<div class="test-item test-fail">✗ Test ${index + 1}: ${test.desc} - Expected ${test.expected}, got ${result}</div>`;
+                }
+            });
+            
+            html += `<p style="margin-top: 15px; font-weight: bold; color: ${failed === 0 ? '#2e7d32' : '#c62828'};">
+                ${passed}/${tests.length} tests passed
+            </p>`;
+            
+            const testResultsDiv = document.getElementById('test-results');
+            testResultsDiv.innerHTML = html;
+            testResultsDiv.style.display = 'block';
+            
+            // Hide main result
+            document.getElementById('result').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
+
